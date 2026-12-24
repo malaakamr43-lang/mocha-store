@@ -53,17 +53,17 @@
     <h2>شميز بيكاتشو قطيفة مضلع</h2>
 
     <div class="preview">
-      <img id="productImg" class="product-img" src="IMG-20261021-WA3019.jpg" alt="شميز بيكاتشو قطيفة مضلع - أسود">
+      <img id="productImg" class="product-img" src="black.jpg" alt="شميز بيكاتشو قطيفة مضلع - أسود">
       <div>اللون المختار: <strong id="sumColor">أسود</strong> | المقاس المختار: <strong id="sumSize">XL (من 50 إلى 75 كجم)</strong></div>
     </div>
 
     <div><strong>اختر اللون:</strong></div>
     <div class="colors" id="colorsBox">
-      <button type="button" class="color-btn active" onclick="setColor('أسود','#111111','IMG-20261021-WA3019.jpg',this)"><span class="swatch" style="background:#111111"></span>أسود</button>
-      <button type="button" class="color-btn" onclick="setColor('برجاندي','#6d1b2b','IMG-20261014-WA0063.jpg',this)"><span class="swatch" style="background:#6d1b2b"></span>برجاندي</button>
-      <button type="button" class="color-btn" onclick="setColor('هافان','#b57c4a','IMG-20261021-WA8649.jpg',this)"><span class="swatch" style="background:#b57c4a"></span>هافان</button>
-      <button type="button" class="color-btn" onclick="setColor('زيتي','#556b2f','IMG-20261014-WA0064.jpg',this)"><span class="swatch" style="background:#556b2f"></span>زيتي</button>
-      <button type="button" class="color-btn" onclick="setColor('بترولي','#1b5e63','IMG-20261021-WA1285.jpg',this)"><span class="swatch" style="background:#1b5e63"></span>بترولي</button>
+      <button type="button" class="color-btn active" onclick="setColor('أسود','#111111','black.jpg',this)"><span class="swatch" style="background:#111111"></span>أسود</button>
+      <button type="button" class="color-btn" onclick="setColor('برجاندي','#6d1b2b','burgundy.jpg',this)"><span class="swatch" style="background:#6d1b2b"></span>برجاندي</button>
+      <button type="button" class="color-btn" onclick="setColor('هافان','#b57c4a','havana.jpg',this)"><span class="swatch" style="background:#b57c4a"></span>هافان</button>
+      <button type="button" class="color-btn" onclick="setColor('زيتي','#556b2f','olive.jpg',this)"><span class="swatch" style="background:#556b2f"></span>زيتي</button>
+      <button type="button" class="color-btn" onclick="setColor('بترولي','#1b5e63','petrol.jpg',this)"><span class="swatch" style="background:#1b5e63"></span>بترولي</button>
     </div>
 
     <div><strong>اختر المقاس:</strong></div>
@@ -105,7 +105,7 @@
   <script>
     const TITLE="شميز بيكاتشو قطيفة مضلع", UNIT_PRICE=325, SHIP=70, USER="hiba.at.allah57", KEY="mocha_cart_v2";
     const SIZES_INFO={"XL":"من 50 إلى 75 كجم","2XL":"من 75 إلى 110 كجم"};
-    let color="أسود", hex="#111111", imgSrc="IMG-20261021-WA3019.jpg", size="XL", weightRange="من 50 إلى 75 كجم", cart=loadCart();
+    let color="أسود", hex="#111111", imgSrc="black.jpg", size="XL", weightRange="من 50 إلى 75 كجم", cart=loadCart();
 
     function loadCart(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
     function saveCart(){try{localStorage.setItem(KEY,JSON.stringify(cart))}catch{}}

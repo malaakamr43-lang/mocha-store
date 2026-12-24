@@ -1,600 +1,199 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>موكا ستور - Mocha Store</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f5f2;
-            margin: 0;
-            padding: 0 0 50px 0;
-            color: #2c221e;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        header {
-            background-color: #4a2c2a;
-            color: #fff8f5;
-            width: 100%;
-            padding: 18px 0;
-            text-align: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 26px;
-        }
-        header p {
-            margin: 5px 0 0 0;
-            font-size: 14px;
-            color: #e6d5ce;
-        }
-        .container {
-            background: #ffffff;
-            margin-top: 25px;
-            padding: 24px;
-            border-radius: 16px;
-            box-shadow: 0 6px 20px rgba(74, 44, 42, 0.08);
-            max-width: 500px;
-            width: 90%;
-            text-align: center;
-        }
-        .product-badge {
-            display: inline-block;
-            background-color: #edf7f1;
-            color: #23553b;
-            padding: 5px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        .container h2 {
-            margin: 6px 0 12px 0;
-            font-size: 20px;
-        }
-        .product-preview {
-            background: linear-gradient(135deg, #f5efe9, #eadfd7);
-            border-radius: 14px;
-            padding: 20px 15px;
-            margin: 10px 0 18px 0;
-            border: 1px solid #e5d7cd;
-        }
-        .shirt-icon {
-            width: 82px;
-            height: 82px;
-            margin: 0 auto 10px auto;
-            border-radius: 50%;
-            background-color: #111111;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 38px;
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transition: background-color 0.25s ease;
-        }
-        .selected-summary {
-            font-size: 14px;
-            color: #5c4942;
-            margin-top: 6px;
-        }
-        .controls {
-            margin: 18px 0;
-        }
-        .controls p {
-            margin: 0 0 10px 0;
-            font-weight: bold;
-            font-size: 15px;
-        }
-        .colors-group {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-        .color-option {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border: 1.5px solid #ddd2ca;
-            border-radius: 25px;
-            background: #fff;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: bold;
-            color: #2c221e;
-            transition: all 0.2s;
-        }
-        .color-option.active {
-            border-color: #4a2c2a;
-            background-color: #fdf6f3;
-            transform: scale(1.04);
-        }
-        .swatch {
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            border: 1px solid rgba(0,0,0,0.2);
-            display: inline-block;
-            flex-shrink: 0;
-        }
-        .size-btn {
-            padding: 9px 22px;
-            margin: 0 6px;
-            border: 1.5px solid #4a2c2a;
-            background: #ffffff;
-            color: #4a2c2a;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 15px;
-            transition: all 0.2s;
-        }
-        .size-btn.active {
-            background: #4a2c2a;
-            color: #ffffff;
-        }
-        .price {
-            font-size: 23px;
-            font-weight: bold;
-            color: #3b6e4c;
-            margin: 18px 0;
-        }
-        .add-btn, .submit-btn {
-            background-color: #4a2c2a;
-            color: #ffffff;
-            border: none;
-            padding: 13px 20px;
-            font-size: 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-            transition: background-color 0.2s;
-        }
-        .add-btn:hover, .submit-btn:hover {
-            background-color: #351e1d;
-        }
-        .submit-btn {
-            background-color: #2f6f4e;
-            margin-top: 10px;
-        }
-        .submit-btn:hover {
-            background-color: #23553b;
-        }
-        .messenger-link-btn, .copy-btn {
-            display: block;
-            margin-top: 10px;
-            padding: 11px 18px;
-            background-color: #f3e8e2;
-            color: #4a2c2a;
-            border: 1.5px solid #4a2c2a;
-            border-radius: 10px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            text-align: center;
-            cursor: pointer;
-            width: 100%;
-            box-sizing: border-box;
-            transition: all 0.2s;
-        }
-        .messenger-link-btn:hover, .copy-btn:hover {
-            background-color: #4a2c2a;
-            color: #ffffff;
-        }
-        .cart-info {
-            margin-top: 14px;
-            font-weight: bold;
-            color: #4a2c2a;
-            font-size: 14px;
-        }
-        .box-section {
-            margin-top: 22px;
-            border-top: 1px solid #eadfd7;
-            padding-top: 16px;
-            text-align: right;
-        }
-        .box-section h3 {
-            margin: 0 0 12px 0;
-            font-size: 17px;
-            color: #4a2c2a;
-        }
-        .cart-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #faf6f3;
-            border: 1px solid #eadfd7;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            font-size: 14px;
-            gap: 8px;
-        }
-        .cart-item-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .cart-item-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-        .qty-btn {
-            background: #eadfd7;
-            color: #2c221e;
-            border: none;
-            border-radius: 6px;
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-            line-height: 1;
-        }
-        .qty-btn:hover {
-            background: #d8c7bc;
-        }
-        .remove-btn {
-            background: #b91c1c;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 4px 9px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-        .remove-btn:hover {
-            background: #991b1b;
-        }
-        .empty-msg {
-            color: #7c6a63;
-            font-size: 14px;
-            text-align: center;
-            margin: 10px 0;
-        }
-        .summary-row {
-            margin-top: 10px;
-            font-size: 15px;
-            color: #4a2c2a;
-            display: flex;
-            justify-content: space-between;
-        }
-        .cart-total {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px dashed #d8c9bf;
-            font-size: 18px;
-            font-weight: bold;
-            color: #2c221e;
-            display: flex;
-            justify-content: space-between;
-        }
-        .form-group {
-            margin-bottom: 12px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #3a2725;
-        }
-        .form-group input, .form-group textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px 12px;
-            border: 1.5px solid #d8c9bf;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 14px;
-            color: #2c221e;
-            background-color: #fffdfb;
-        }
-        .form-group input:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: #4a2c2a;
-        }
-        .order-confirmation {
-            display: none;
-            margin-top: 14px;
-            background-color: #edf7f1;
-            border: 1px solid #9fd3b5;
-            color: #1f5135;
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        .order-preview-box {
-            margin-top: 8px;
-            background: #ffffff;
-            border: 1px solid #cce7d7;
-            border-radius: 8px;
-            padding: 10px;
-            font-size: 13px;
-            white-space: pre-line;
-            color: #2c221e;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>موكا ستور - Mocha Store</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8f5f2;margin:0;padding:0 0 40px;color:#2c221e;display:flex;flex-direction:column;align-items:center}
+    header{background:#4a2c2a;color:#fff8f5;width:100%;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    header h1{margin:0;font-size:24px}
+    header p{margin:4px 0 0;font-size:13px;color:#e6d5ce}
+    .box{background:#fff;margin-top:20px;padding:22px;border-radius:16px;box-shadow:0 6px 20px rgba(74,44,42,.08);max-width:490px;width:92%;text-align:center}
+    .badge{display:inline-block;background:#edf7f1;color:#23553b;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+    .preview{background:linear-gradient(135deg,#f5efe9,#eadfd7);border-radius:14px;padding:18px;margin:14px 0;border:1px solid #e5d7cd}
+    .icon{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;transition:.25s}
+    .colors,.sizes{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+    .color-btn,.size-btn{border:1.5px solid #ddd2ca;background:#fff;color:#2c221e;border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+    .color-btn.active,.size-btn.active{border-color:#4a2c2a;background:#4a2c2a;color:#fff}
+    .swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+    .price{font-size:22px;font-weight:700;color:#3b6e4c;margin:14px 0}
+    .btn{width:100%;border:none;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;color:#fff;background:#4a2c2a}
+    .btn:hover{background:#351e1d}
+    .btn-green{background:#2f6f4e}
+    .btn-green:hover{background:#23553b}
+    .btn-outline,.link-btn{display:block;width:100%;margin-top:8px;padding:11px 16px;border-radius:10px;border:1.5px solid #4a2c2a;background:#f3e8e2;color:#4a2c2a;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+    .btn-outline:hover,.link-btn:hover{background:#4a2c2a;color:#fff}
+    .sec{margin-top:20px;border-top:1px solid #eadfd7;padding-top:14px;text-align:right}
+    .sec h3{margin:0 0 10px;font-size:16px;color:#4a2c2a}
+    .cart-list{list-style:none;padding:0;margin:0}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#faf6f3;border:1px solid #eadfd7;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px}
+    .item-left,.item-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .qty{background:#eadfd7;border:none;border-radius:6px;width:22px;height:22px;font-weight:700;cursor:pointer}
+    .del{background:#b91c1c;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
+    .row,.tot{display:flex;justify-content:space-between;margin-top:8px;font-size:14px}
+    .tot{border-top:1px dashed #d8c9bf;padding-top:10px;font-size:17px;font-weight:700}
+    .fg{margin-bottom:10px}
+    .fg label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+    .fg input,.fg textarea{width:100%;padding:9px 11px;border:1.5px solid #d8c9bf;border-radius:8px;font-family:inherit;font-size:14px}
+    .note{display:none;margin-top:12px;background:#edf7f1;border:1px solid #9fd3b5;color:#1f5135;padding:12px;border-radius:10px;font-size:13px;line-height:1.6}
+    .preview-msg{margin-top:8px;background:#fff;border:1px solid #cce7d7;border-radius:8px;padding:10px;white-space:pre-line;color:#2c221e}
+  </style>
 </head>
 <body>
+  <header>
+    <h1>موكا ستور | Mocha Store</h1>
+    <p>أحدث تشكيلة شميزات بناتي بجودة عالية</p>
+  </header>
 
-    <header>
-        <h1>موكا ستور | Mocha Store</h1>
-        <p>أحدث تشكيلة شميزات بناتي بجودة عالية</p>
-    </header>
+  <div class="box">
+    <span class="badge">متوفر الآن</span>
+    <h2>شميز بيكاتشو قطيفة مضلع</h2>
 
-    <div class="container">
-        <span class="product-badge">متوفر الآن</span>
-        <h2>شميز بيكاتشو قطيفة مضلع</h2>
-
-        <div class="product-preview">
-            <div id="shirt-badge" class="shirt-icon" style="background-color: #111111;">👚</div>
-            <div class="selected-summary">
-                اللون المختار: <strong id="summary-color">أسود</strong> |
-                المقاس المختار: <strong id="summary-size">XL</strong>
-            </div>
-        </div>
-
-        <div class="controls">
-            <p>اختر اللون:</p>
-            <div class="colors-group">
-                <button type="button" class="color-option active" onclick="selectColor('أسود', '#111111', this)">
-                    <span class="swatch" style="background-color: #111111;"></span> أسود
-                </button>
-                <button type="button" class="color-option" onclick="selectColor('برجاندي', '#6d1b2b', this)">
-                    <span class="swatch" style="background-color: #6d1b2b;"></span> برجاندي
-                </button>
-                <button type="button" class="color-option" onclick="selectColor('هافان', '#b57c4a', this)">
-                    <span class="swatch" style="background-color: #b57c4a;"></span> هافان
-                </button>
-                <button type="button" class="color-option" onclick="selectColor('زيتي', '#556b2f', this)">
-                    <span class="swatch" style="background-color: #556b2f;"></span> زيتي
-                </button>
-                <button type="button" class="color-option" onclick="selectColor('بترولي', '#1b5e63', this)">
-                    <span class="swatch" style="background-color: #1b5e63;"></span> بترولي
-                </button>
-            </div>
-        </div>
-
-        <div class="controls">
-            <p>اختر المقاس:</p>
-            <button type="button" class="size-btn active" onclick="selectSize('XL', this)">XL</button>
-            <button type="button" class="size-btn" onclick="selectSize('2XL', this)">2XL</button>
-        </div>
-
-        <div class="price">سعر القطعة: <span id="unit-price">325</span> جنيه</div>
-
-        <button type="button" class="add-btn" onclick="addToCart()">أضف إلى السلة 🛒</button>
-
-        <div class="cart-info">عدد القطع في السلة: <span id="cart-count">0</span></div>
-
-        <!-- سلة المشتريات -->
-        <div class="box-section">
-            <h3>سلة مشتريات موكا ستور</h3>
-            <ul id="cart-list" class="cart-list"></ul>
-            <p id="empty-msg" class="empty-msg">السلة فارغة حاليًا.</p>
-            <div class="summary-row">
-                <span>سعر القطع:</span>
-                <span><span id="items-subtotal">0</span> جنيه</span>
-            </div>
-            <div class="summary-row">
-                <span>الشحن:</span>
-                <span><span id="shipping-cost">0</span> جنيه</span>
-            </div>
-            <div class="cart-total">
-                <span>الإجمالي الكلي:</span>
-                <span><span id="cart-total">0</span> جنيه</span>
-            </div>
-        </div>
-
-        <!-- بيانات الطلب -->
-        <div class="box-section">
-            <h3>بيانات الطلب</h3>
-            <form id="order-form" onsubmit="submitOrder(event)">
-                <div class="form-group">
-                    <label for="customer-name">الاسم</label>
-                    <input type="text" id="customer-name" placeholder="اكتب الاسم" required>
-                </div>
-                <div class="form-group">
-                    <label for="customer-phone">رقم الهاتف</label>
-                    <input type="tel" id="customer-phone" placeholder="اكتب رقم الهاتف" required>
-                </div>
-                <div class="form-group">
-                    <label for="customer-address">العنوان</label>
-                    <textarea id="customer-address" rows="2" placeholder="اكتب العنوان بالتفصيل" required></textarea>
-                </div>
-                <button type="submit" class="submit-btn">تأكيد الطلب عبر ماسنجر ✅</button>
-            </form>
-
-            <button type="button" class="copy-btn" onclick="copyOrderMessage()">نسخ تفاصيل الطلب 📋</button>
-            <a href="https://m.me/maloka2510" target="_blank" rel="noopener noreferrer" class="messenger-link-btn">تواصل معنا عبر ماسنجر 💬</a>
-
-            <div id="order-confirmation" class="order-confirmation"></div>
-        </div>
+    <div class="preview">
+      <div id="badgeIcon" class="icon">👚</div>
+      <div>اللون المختار: <strong id="sumColor">أسود</strong> | المقاس المختار: <strong id="sumSize">XL</strong></div>
     </div>
 
-    <script>
-        const productTitle = "شميز بيكاتشو قطيفة مضلع";
-        const itemPrice = 325;
-        const shippingFee = 70;
-        const messengerUsername = "maloka2510";
-        const storageKey = "mocha_store_cart_v1";
+    <div><strong>اختر اللون:</strong></div>
+    <div class="colors" id="colorsBox">
+      <button type="button" class="color-btn active" onclick="setColor('أسود','#111111',this)"><span class="swatch" style="background:#111111"></span>أسود</button>
+      <button type="button" class="color-btn" onclick="setColor('برجاندي','#6d1b2b',this)"><span class="swatch" style="background:#6d1b2b"></span>برجاندي</button>
+      <button type="button" class="color-btn" onclick="setColor('هافان','#b57c4a',this)"><span class="swatch" style="background:#b57c4a"></span>هافان</button>
+      <button type="button" class="color-btn" onclick="setColor('زيتي','#556b2f',this)"><span class="swatch" style="background:#556b2f"></span>زيتي</button>
+      <button type="button" class="color-btn" onclick="setColor('بترولي','#1b5e63',this)"><span class="swatch" style="background:#1b5e63"></span>بترولي</button>
+    </div>
 
-        let currentColor = "أسود";
-        let currentHex = "#111111";
-        let currentSize = "XL";
-        let cart = loadCart();
-        let lastOrderMessage = "";
+    <div><strong>اختر المقاس:</strong></div>
+    <div class="sizes" id="sizesBox">
+      <button type="button" class="size-btn active" onclick="setSize('XL',this)">XL</button>
+      <button type="button" class="size-btn" onclick="setSize('2XL',this)">2XL</button>
+    </div>
 
-        function loadCart() {
-            try {
-                const saved = localStorage.getItem(storageKey);
-                return saved ? JSON.parse(saved) : [];
-            } catch (e) {
-                return [];
-            }
-        }
+    <div class="price">سعر القطعة: <span>325</span> جنيه</div>
+    <button type="button" class="btn" onclick="addItem()">أضف إلى السلة 🛒</button>
+    <div style="margin-top:10px;font-weight:700;font-size:14px">عدد القطع في السلة: <span id="cartCount">0</span></div>
 
-        function saveCart() {
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(cart));
-            } catch (e) {
-                // تجاهل خطأ التخزين في المتصفحات المقيدة
-            }
-        }
+    <div class="sec">
+      <h3>سلة مشتريات موكا ستور</h3>
+      <ul id="cartList" class="cart-list"></ul>
+      <p id="emptyMsg" style="text-align:center;color:#7c6a63;font-size:13px">السلة فارغة حاليًا.</p>
+      <div class="row"><span>سعر القطع:</span><span><span id="subTotal">0</span> جنيه</span></div>
+      <div class="row"><span>الشحن:</span><span><span id="shipCost">0</span> جنيه</span></div>
+      <div class="tot"><span>الإجمالي الكلي:</span><span><span id="grandTotal">0</span> جنيه</span></div>
+    </div>
 
-        function selectColor(colorName, hexCode, btnEl) {
-            currentColor = colorName;
-            currentHex = hexCode;
+    <div class="sec">
+      <h3>بيانات الطلب</h3>
+      <form id="orderForm" onsubmit="sendOrder(event)">
+        <div class="fg"><label for="cName">الاسم</label><input id="cName" type="text" placeholder="اكتب الاسم" required></div>
+        <div class="fg"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" placeholder="اكتب رقم الهاتف" required></div>
+        <div class="fg"><label for="cAddr">العنوان</label><textarea id="cAddr" rows="2" placeholder="اكتب العنوان بالتفصيل" required></textarea></div>
+        <button type="submit" class="btn btn-green">تأكيد الطلب عبر ماسنجر ✅</button>
+      </form>
+      <button type="button" class="btn-outline" onclick="copyOrder()">نسخ تفاصيل الطلب 📋</button>
+      <a href="https://m.me/maloka2510" target="_blank" rel="noopener noreferrer" class="link-btn">تواصل معنا عبر ماسنجر 💬</a>
+      <div id="noteBox" class="note"></div>
+    </div>
+  </div>
 
-            document.querySelectorAll('.color-option').forEach(btn => btn.classList.remove('active'));
-            btnEl.classList.add('active');
+  <script>
+    const TITLE="شميز بيكاتشو قطيفة مضلع", PRICE=325, SHIP=70, USER="maloka2510", KEY="mocha_cart_v1";
+    let color="أسود", hex="#111111", size="XL", cart=loadCart();
 
-            document.getElementById("shirt-badge").style.backgroundColor = hexCode;
-            document.getElementById("summary-color").innerText = colorName;
-        }
+    function loadCart(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+    function saveCart(){try{localStorage.setItem(KEY,JSON.stringify(cart))}catch{}}
 
-        function selectSize(sizeName, btnEl) {
-            currentSize = sizeName;
+    function setColor(c,h,el){
+      color=c; hex=h;
+      document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('badgeIcon').style.backgroundColor=h;
+      document.getElementById('sumColor').textContent=c;
+    }
 
-            document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
-            btnEl.classList.add('active');
+    function setSize(s,el){
+      size=s;
+      document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('sumSize').textContent=s;
+    }
 
-            document.getElementById("summary-size").innerText = sizeName;
-        }
+    function addItem(){
+      const i=cart.findIndex(x=>x.color===color&&x.size===size);
+      if(i>-1) cart[i].qty+=1;
+      else cart.push({title:TITLE,color,hex,size,price:PRICE,qty:1});
+      saveCart(); renderCart();
+    }
 
-        function addToCart() {
-            const existingIndex = cart.findIndex(
-                item => item.color === currentColor && item.size === currentSize
-            );
+    function chgQty(i,d){
+      if(!cart[i]) return;
+      cart[i].qty+=d;
+      if(cart[i].qty<=0) cart.splice(i,1);
+      saveCart(); renderCart();
+    }
 
-            if (existingIndex > -1) {
-                cart[existingIndex].quantity += 1;
-            } else {
-                cart.push({
-                    title: productTitle,
-                    color: currentColor,
-                    hex: currentHex,
-                    size: currentSize,
-                    price: itemPrice,
-                    quantity: 1
-                });
-            }
+    function delItem(i){cart.splice(i,1);saveCart();renderCart()}
 
-            saveCart();
-            renderCart();
-        }
+    function renderCart(){
+      const list=document.getElementById('cartList');
+      list.innerHTML='';
+      let count=0, sub=0;
+      cart.forEach((it,i)=>{
+        count+=it.qty;
+        const line=it.price*it.qty;
+        sub+=line;
+        const li=document.createElement('li');
+        li.className='item';
+        li.innerHTML=`<div class="item-left"><span class="swatch" style="background:${it.hex}"></span><span><strong>${it.title}</strong> (${it.color}-${it.size})</span></div><div class="item-right"><button type="button" class="qty" onclick="chgQty(${i},-1)">-</button><strong>${it.qty}</strong><button type="button" class="qty" onclick="chgQty(${i},1)">+</button><span>${line} ج</span><button type="button" class="del" onclick="delItem(${i})">حذف</button></div>`;
+        list.appendChild(li);
+      });
+      const ship=cart.length?SHIP:0;
+      document.getElementById('cartCount').textContent=count;
+      document.getElementById('subTotal').textContent=sub;
+      document.getElementById('shipCost').textContent=ship;
+      document.getElementById('grandTotal').textContent=sub+ship;
+      document.getElementById('emptyMsg').style.display=cart.length?'none':'block';
+    }
 
-        function updateQuantity(index, delta) {
-            if (!cart[index]) return;
-            const nextQty = cart[index].quantity + delta;
-            if (nextQty <= 0) {
-                cart.splice(index, 1);
-            } else {
-                cart[index].quantity = nextQty;
-            }
-            saveCart();
-            renderCart();
-        }
+    function makeMsg(){
+      const name=document.getElementById('cName').value.trim()||'-';
+      const phone=document.getElementById('cPhone').value.trim()||'-';
+      const addr=document.getElementById('cAddr').value.trim()||'-';
+      let sub=0;
+      const lines=cart.map(x=>{const l=x.price*x.qty;sub+=l;return`- ${x.title} | اللون: ${x.color} | المقاس: ${x.size} | الكمية: ${x.qty} | السعر: ${l} جنيه`}).join('\n');
+      return`طلب جديد من موكا ستور (Mocha Store):\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالعنوان: ${addr}\n\nالمنتجات:\n${lines}\n\nسعر القطع: ${sub} جنيه\nالشحن: ${SHIP} جنيه\nالإجمالي الكلي: ${sub+SHIP} جنيه`;
+    }
 
-        function removeFromCart(index) {
-            cart.splice(index, 1);
-            saveCart();
-            renderCart();
-        }
+    function showNote(html,msg){
+      const box=document.getElementById('noteBox');
+      box.style.display='block';
+      box.innerHTML=html;
+      const div=document.createElement('div');
+      div.className='preview-msg';
+      div.textContent=msg;
+      box.appendChild(div);
+    }
 
-        function renderCart() {
-            const listEl = document.getElementById("cart-list");
-            const emptyMsgEl = document.getElementById("empty-msg");
-            const countEl = document.getElementById("cart-count");
-            const subtotalEl = document.getElementById("items-subtotal");
-            const shippingEl = document.getElementById("shipping-cost");
-            const totalEl = document.getElementById("cart-total");
+    function copyOrder(){
+      if(!cart.length) return showNote('أضف منتجاً واحداً على الأقل إلى السلة أولاً.','');
+      const msg=makeMsg();
+      navigator.clipboard?.writeText(msg).catch(()=>{});
+      showNote('تم نسخ تفاصيل الطلب ✅ يمكنك لصقها مباشرة في ماسنجر:',msg);
+    }
 
-            listEl.innerHTML = "";
+    function sendOrder(e){
+      e.preventDefault();
+      if(!cart.length) return showNote('من فضلك أضف قطعة واحدة على الأقل إلى السلة قبل تأكيد الطلب.','');
+      const msg=makeMsg();
+      navigator.clipboard?.writeText(msg).catch(()=>{});
+      const url=`https://m.me/${encodeURIComponent(USER)}?text=${encodeURIComponent(msg)}`;
+      showNote(`تم تجهيز طلبك ونسخ تفاصيله تلقائياً! إذا لم يُفتح ماسنجر، <a href="${url}" target="_blank" rel="noopener noreferrer">اضغط هنا لفتحه</a>:`,msg);
+      window.open(url,'_blank','noopener,noreferrer');
+    }
 
-            let totalCount = 0;
-            let subtotal = 0;
-
-            cart.forEach((item, index) => {
-                totalCount += item.quantity;
-                const lineTotal = item.price * item.quantity;
-                subtotal += lineTotal;
-
-                const li = document.createElement("li");
-                li.className = "cart-item";
-                li.innerHTML = `
-                    <div class="cart-item-info">
-                        <span class="swatch" style="background-color: ${item.hex};"></span>
-                        <span><strong>${item.title}</strong> (${item.color} - ${item.size})</span>
-                    </div>
-                    <div class="cart-item-actions">
-                        <button type="button" class="qty-btn" onclick="updateQuantity(${index}, -1)" aria-label="تقليل الكمية">-</button>
-                        <strong>${item.quantity}</strong>
-                        <button type="button" class="qty-btn" onclick="updateQuantity(${index}, 1)" aria-label="زيادة الكمية">+</button>
-                        <span>${lineTotal} جنيه</span>
-                        <button type="button" class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
-                    </div>
-                `;
-                listEl.appendChild(li);
-            });
-
-            const shipping = cart.length > 0 ? shippingFee : 0;
-            const total = subtotal + shipping;
-
-            countEl.innerText = totalCount;
-            subtotalEl.innerText = subtotal;
-            shippingEl.innerText = shipping;
-            totalEl.innerText = total;
-            emptyMsgEl.style.display = cart.length === 0 ? "block" : "none";
-        }
-
-        function buildOrderMessage(name, phone, address) {
-            let subtotal = 0;
-            const itemsText = cart.map(item => {
-                const lineTotal = item.price * item.quantity;
-                subtotal += lineTotal;
-                return `- ${item.title} | اللون: ${item.color} | المقاس: ${item.size} | الكمية: ${item.quantity} | السعر: ${lineTotal} جنيه`;
-            }).join("\n");
-
-            const total = subtotal + shippingFee;
-
-            return `طلب جديد من موكا ستور (Mocha Store):
-الاسم: ${name || "-"}
-رقم الهاتف: ${phone || "-"}
-العنوان: ${address || "-"}
-
-المنتجات:
-${itemsText}
-
-سعر القطع: ${subtotal} جنيه
-الشحن: ${shippingFee} جنيه
-الإجمالي الكلي: ${total} جنيه`;
-        }
-
-        function copyOrderMessage() {
-            const confirmationEl = document.getElementById("order-confirmation");
-            if (cart.length === 0) {
-                confirmationEl.style.display = "block";
-                confirmationEl.innerHTML = "أضف منتجاً واحداً على الأقل إلى السلة أولاً لنسخ تفاصيل الطلب.";
-                return;
-            }
-
-            const name = document.getElementById("customer-name").value.trim();
-            const phone = document.getElementB
+    renderCart();
+  </script>
+</body>
+</html>

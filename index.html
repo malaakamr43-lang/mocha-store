@@ -460,7 +460,90 @@
             const countEl = document.getElementById("cart-count");
             const subtotalEl = document.getElementById("items-subtotal");
             const shippingEl = document.getElementById("shipping-cost");
-            const totalEl = document.getElementById("cart-total");
+            const totalEl = document.getElementById("cart-total");otal");
+
+            listEl.innerHTML = "";
+
+            let totalCount = 0;
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                totalCount += item.quantity;
+                const lineTotal = item.price * item.quantity;
+                subtotal += lineTotal;
+
+                const li = document.createElement("li");
+                li.className = "cart-item";
+                li.innerHTML = `
+                    <div class="cart-item-info">
+                        <span class="swatch" style="background-color: ${item.hex};"></span>
+                        <span><strong>${item.title}</strong> (${item.color} - ${item.size}) × ${item.quantity}</span>
+                    </div>
+                    <div class="cart-item-actions">
+                        <span>${lineTotal} جنيه</span>
+                        <button type="button" class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+
+            const shipping = cart.length > 0 ? shippingFee : 0;
+            const total = subtotal + shipping;
+
+            countEl.innerText = totalCount;
+            subtotalEl.innerText = subtotal;
+            shippingEl.innerText = shipping;
+            totalEl.innerText = total;
+            emptyMsgEl.style.display = cart.length === 0 ? "block" : "none";
+        }
+
+        function submitOrder(event) {
+            event.preventDefault();
+            const confirmationEl = document.getElementById("order-confirmation");
+
+            if (cart.length === 0) {
+                confirmationEl.style.display = "block";
+                confirmationEl.innerHTML = "من فضلك أضف قطعة واحدة على الأقل إلى السلة قبل تأكيد الطلب.";
+                return;
+            }
+
+            const name = document.getElementById("customer-name").value.trim();
+            const phone = document.getElementById("customer-phone").value.trim();
+            const address = document.getElementById("customer-address").value.trim();
+
+            let subtotal = 0;
+            const itemsText = cart.map(item => {
+                const lineTotal = item.price * item.quantity;
+                subtotal += lineTotal;
+                return `- ${item.title} | اللون: ${item.color} | المقاس: ${item.size} | الكمية: ${item.quantity} | السعر: ${lineTotal} جنيه`;
+            }).join("\n");
+
+            const total = subtotal + shippingFee;
+
+            const message =
+`طلب جديد من موكا ستور (Mocha Store):
+الاسم: ${name}
+رقم الهاتف: ${phone}
+العنوان: ${address}
+
+المنتجات:
+${itemsText}
+
+سعر القطع: ${subtotal} جنيه
+الشحن: ${shippingFee} جنيه
+الإجمالي الكلي: ${total} جنيه`;
+
+            const messengerUrl = `https://m.me/${encodeURIComponent(messengerUsername)}?text=${encodeURIComponent(message)}`;
+            confirmationEl.style.display = "block";
+            confirmationEl.innerHTML =
+                `تم تجهيز طلبك بنجاح! إذا لم تُفتح نافذة ماسنجر تلقائياً، يمكنك <a href="${messengerUrl}" target="_blank" rel="noopener noreferrer">الضغط هنا لفتح ماسنجر</a>.`;
+
+            window.open(messengerUrl, "_blank", "noopener,noreferrer");
+        }
+    </script>
+</body>
+</html>
+
 
 
         

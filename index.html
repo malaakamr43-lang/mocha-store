@@ -18,7 +18,8 @@
     .color-btn,.size-btn{border:1.5px solid #ddd2ca;background:#fff;color:#2c221e;border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
     .color-btn.active,.size-btn.active{border-color:#4a2c2a;background:#4a2c2a;color:#fff}
     .swatch{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
-    .price{font-size:22px;font-weight:700;color:#3b6e4c;margin:14px 0}
+    .price{font-size:20px;font-weight:700;color:#3b6e4c;margin:14px 0;line-height:1.5}
+    .price-note{font-size:13px;color:#5c4a43;font-weight:600;margin-top:4px}
     .btn{width:100%;border:none;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;color:#fff;background:#4a2c2a}
     .btn:hover{background:#351e1d}
     .btn-green{background:#2f6f4e}
@@ -53,7 +54,7 @@
 
     <div class="preview">
       <div id="badgeIcon" class="icon">👚</div>
-      <div>اللون المختار: <strong id="sumColor">أسود</strong> | المقاس المختار: <strong id="sumSize">XL</strong></div>
+      <div>اللون المختار: <strong id="sumColor">أسود</strong> | المقاس المختار: <strong id="sumSize">XL (من 50 إلى 75 كجم)</strong></div>
     </div>
 
     <div><strong>اختر اللون:</strong></div>
@@ -67,11 +68,14 @@
 
     <div><strong>اختر المقاس:</strong></div>
     <div class="sizes" id="sizesBox">
-      <button type="button" class="size-btn active" onclick="setSize('XL',this)">XL</button>
-      <button type="button" class="size-btn" onclick="setSize('2XL',this)">2XL</button>
+      <button type="button" class="size-btn active" onclick="setSize('XL','من 50 إلى 75 كجم',this)">XL (من 50 إلى 75 كجم)</button>
+      <button type="button" class="size-btn" onclick="setSize('2XL','من 75 إلى 110 كجم',this)">2XL (من 75 إلى 110 كجم)</button>
     </div>
 
-    <div class="price">سعر القطعة: <span>325</span> جنيه</div>
+    <div class="price">
+      سعر القطعة: <span>325</span> جنيه
+      <div class="price-note">عرض الباقات: قطعتان بـ 630 جنيه | 3 قطع بـ 950 جنيه</div>
+    </div>
     <button type="button" class="btn" onclick="addItem()">أضف إلى السلة 🛒</button>
     <div style="margin-top:10px;font-weight:700;font-size:14px">عدد القطع في السلة: <span id="cartCount">0</span></div>
 
@@ -93,17 +97,26 @@
         <button type="submit" class="btn btn-green">تأكيد الطلب عبر ماسنجر ✅</button>
       </form>
       <button type="button" class="btn-outline" onclick="copyOrder()">نسخ تفاصيل الطلب 📋</button>
-      <a href="https://m.me/wbshr.alsabryn.759279" target="_blank" rel="noopener noreferrer" class="link-btn">تواصل معنا عبر ماسنجر 💬</a>
+      <a href="https://m.me/hiba.at.allah57" target="_blank" rel="noopener noreferrer" class="link-btn">تواصل معنا عبر ماسنجر 💬</a>
       <div id="noteBox" class="note"></div>
     </div>
   </div>
 
   <script>
-    const TITLE="شميز بيكاتشو قطيفة مضلع", PRICE=325, SHIP=70, USER="wbshr.alsabryn.759279", KEY="mocha_cart_v1";
-    let color="أسود", hex="#111111", size="XL", cart=loadCart();
+    const TITLE="شميز بيكاتشو قطيفة مضلع", UNIT_PRICE=325, SHIP=70, USER="hiba.at.allah57", KEY="mocha_cart_v2";
+    const SIZES_INFO={"XL":"من 50 إلى 75 كجم","2XL":"من 75 إلى 110 كجم"};
+    let color="أسود", hex="#111111", size="XL", weightRange="من 50 إلى 75 كجم", cart=loadCart();
 
     function loadCart(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
     function saveCart(){try{localStorage.setItem(KEY,JSON.stringify(cart))}catch{}}
+
+    function calcSubtotal(totalQty){
+      if(totalQty===0) return 0;
+      if(totalQty===1) return 325;
+      if(totalQty===2) return 630;
+      if(totalQty===3) return 950;
+      return 950 + (totalQty - 3) * UNIT_PRICE;
+    }
 
     function setColor(c,h,el){
       color=c; hex=h;
@@ -113,17 +126,17 @@
       document.getElementById('sumColor').textContent=c;
     }
 
-    function setSize(s,el){
-      size=s;
+    function setSize(s,w,el){
+      size=s; weightRange=w;
       document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
       el.classList.add('active');
-      document.getElementById('sumSize').textContent=s;
+      document.getElementById('sumSize').textContent=`${s} (${w})`;
     }
 
     function addItem(){
       const i=cart.findIndex(x=>x.color===color&&x.size===size);
       if(i>-1) cart[i].qty+=1;
-      else cart.push({title:TITLE,color,hex,size,price:PRICE,qty:1});
+      else cart.push({title:TITLE,color,hex,size,weightRange:weightRange||SIZES_INFO[size]||'',price:UNIT_PRICE,qty:1});
       saveCart(); renderCart();
     }
 
@@ -139,16 +152,17 @@
     function renderCart(){
       const list=document.getElementById('cartList');
       list.innerHTML='';
-      let count=0, sub=0;
+      let count=0;
       cart.forEach((it,i)=>{
         count+=it.qty;
+        const wText=it.weightRange||SIZES_INFO[it.size]||'';
         const line=it.price*it.qty;
-        sub+=line;
         const li=document.createElement('li');
         li.className='item';
-        li.innerHTML=`<div class="item-left"><span class="swatch" style="background:${it.hex}"></span><span><strong>${it.title}</strong> (${it.color}-${it.size})</span></div><div class="item-right"><button type="button" class="qty" onclick="chgQty(${i},-1)">-</button><strong>${it.qty}</strong><button type="button" class="qty" onclick="chgQty(${i},1)">+</button><span>${line} ج</span><button type="button" class="del" onclick="delItem(${i})">حذف</button></div>`;
+        li.innerHTML=`<div class="item-left"><span class="swatch" style="background:${it.hex}"></span><span><strong>${it.title}</strong> (${it.color} - ${it.size}${wText?` / ${wText}`:''})</span></div><div class="item-right"><button type="button" class="qty" onclick="chgQty(${i},-1)">-</button><strong>${it.qty}</strong><button type="button" class="qty" onclick="chgQty(${i},1)">+</button><span>${line} ج</span><button type="button" class="del" onclick="delItem(${i})">حذف</button></div>`;
         list.appendChild(li);
       });
+      const sub=calcSubtotal(count);
       const ship=cart.length?SHIP:0;
       document.getElementById('cartCount').textContent=count;
       document.getElementById('subTotal').textContent=sub;
@@ -161,9 +175,14 @@
       const name=document.getElementById('cName').value.trim()||'-';
       const phone=document.getElementById('cPhone').value.trim()||'-';
       const addr=document.getElementById('cAddr').value.trim()||'-';
-      let sub=0;
-      const lines=cart.map(x=>{const l=x.price*x.qty;sub+=l;return`- ${x.title} | اللون: ${x.color} | المقاس: ${x.size} | الكمية: ${x.qty} | السعر: ${l} جنيه`}).join('\n');
-      return`طلب جديد من موكا ستور (Mocha Store):\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالعنوان: ${addr}\n\nالمنتجات:\n${lines}\n\nسعر القطع: ${sub} جنيه\nالشحن: ${SHIP} جنيه\nالإجمالي الكلي: ${sub+SHIP} جنيه`;
+      let count=0;
+      const lines=cart.map(x=>{
+        count+=x.qty;
+        const wText=x.weightRange||SIZES_INFO[x.size]||'';
+        return`- ${x.title} | اللون: ${x.color} | المقاس: ${x.size}${wText?` (${wText})`:''} | الكمية: ${x.qty}`;
+      }).join('\n');
+      const sub=calcSubtotal(count);
+      return`طلب جديد من موكا ستور (Mocha Store):\nالاسم: ${name}\nرقم الهاتف: ${phone}\nالعنوان: ${addr}\n\nالمنتجات:\n${lines}\n\nإجمالي القطع: ${count}\nسعر القطع: ${sub} جنيه\nالشحن: ${SHIP} جنيه\nالإجمالي الكلي: ${sub+SHIP} جنيه`;
     }
 
     function showNote(html,msg){

@@ -9,7 +9,7 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f8f5f2;
             margin: 0;
-            padding: 0 0 45px 0;
+            padding: 0 0 50px 0;
             color: #2c221e;
             display: flex;
             flex-direction: column;
@@ -38,14 +38,14 @@
             padding: 24px;
             border-radius: 16px;
             box-shadow: 0 6px 20px rgba(74, 44, 42, 0.08);
-            max-width: 490px;
+            max-width: 500px;
             width: 90%;
             text-align: center;
         }
         .product-badge {
             display: inline-block;
-            background-color: #f3e8e2;
-            color: #6b3e3b;
+            background-color: #edf7f1;
+            color: #23553b;
             padding: 5px 14px;
             border-radius: 20px;
             font-size: 13px;
@@ -121,6 +121,7 @@
             border-radius: 50%;
             border: 1px solid rgba(0,0,0,0.2);
             display: inline-block;
+            flex-shrink: 0;
         }
         .size-btn {
             padding: 9px 22px;
@@ -166,21 +167,24 @@
         .submit-btn:hover {
             background-color: #23553b;
         }
-        .messenger-link-btn {
+        .messenger-link-btn, .copy-btn {
             display: block;
             margin-top: 10px;
-            padding: 12px 18px;
+            padding: 11px 18px;
             background-color: #f3e8e2;
             color: #4a2c2a;
             border: 1.5px solid #4a2c2a;
             border-radius: 10px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 15px;
+            font-size: 14px;
             text-align: center;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
             transition: all 0.2s;
         }
-        .messenger-link-btn:hover {
+        .messenger-link-btn:hover, .copy-btn:hover {
             background-color: #4a2c2a;
             color: #ffffff;
         }
@@ -227,8 +231,23 @@
         .cart-item-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             white-space: nowrap;
+        }
+        .qty-btn {
+            background: #eadfd7;
+            color: #2c221e;
+            border: none;
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1;
+        }
+        .qty-btn:hover {
+            background: #d8c7bc;
         }
         .remove-btn {
             background: #b91c1c;
@@ -300,6 +319,16 @@
             border-radius: 10px;
             font-size: 14px;
             line-height: 1.6;
+        }
+        .order-preview-box {
+            margin-top: 8px;
+            background: #ffffff;
+            border: 1px solid #cce7d7;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            white-space: pre-line;
+            color: #2c221e;
         }
     </style>
 </head>
@@ -392,7 +421,10 @@
                 </div>
                 <button type="submit" class="submit-btn">تأكيد الطلب عبر ماسنجر ✅</button>
             </form>
-            <a href="https://m.me/wbshr.alsabryn.759279" target="_blank" rel="noopener noreferrer" class="messenger-link-btn">تواصل معنا عبر ماسنجر 💬</a>
+
+            <button type="button" class="copy-btn" onclick="copyOrderMessage()">نسخ تفاصيل الطلب 📋</button>
+            <a href="https://m.me/maloka2510" target="_blank" rel="noopener noreferrer" class="messenger-link-btn">تواصل معنا عبر ماسنجر 💬</a>
+
             <div id="order-confirmation" class="order-confirmation"></div>
         </div>
     </div>
@@ -401,12 +433,31 @@
         const productTitle = "شميز بيكاتشو قطيفة مضلع";
         const itemPrice = 325;
         const shippingFee = 70;
-        const messengerUsername = "wbshr.alsabryn.759279";
+        const messengerUsername = "maloka2510";
+        const storageKey = "mocha_store_cart_v1";
 
         let currentColor = "أسود";
         let currentHex = "#111111";
         let currentSize = "XL";
-        let cart = [];
+        let cart = loadCart();
+        let lastOrderMessage = "";
+
+        function loadCart() {
+            try {
+                const saved = localStorage.getItem(storageKey);
+                return saved ? JSON.parse(saved) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCart() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify(cart));
+            } catch (e) {
+                // تجاهل خطأ التخزين في المتصفحات المقيدة
+            }
+        }
 
         function selectColor(colorName, hexCode, btnEl) {
             currentColor = colorName;
@@ -446,11 +497,25 @@
                 });
             }
 
+            saveCart();
+            renderCart();
+        }
+
+        function updateQuantity(index, delta) {
+            if (!cart[index]) return;
+            const nextQty = cart[index].quantity + delta;
+            if (nextQty <= 0) {
+                cart.splice(index, 1);
+            } else {
+                cart[index].quantity = nextQty;
+            }
+            saveCart();
             renderCart();
         }
 
         function removeFromCart(index) {
             cart.splice(index, 1);
+            saveCart();
             renderCart();
         }
 
@@ -477,9 +542,12 @@
                 li.innerHTML = `
                     <div class="cart-item-info">
                         <span class="swatch" style="background-color: ${item.hex};"></span>
-                        <span><strong>${item.title}</strong> (${item.color} - ${item.size}) × ${item.quantity}</span>
+                        <span><strong>${item.title}</strong> (${item.color} - ${item.size})</span>
                     </div>
                     <div class="cart-item-actions">
+                        <button type="button" class="qty-btn" onclick="updateQuantity(${index}, -1)" aria-label="تقليل الكمية">-</button>
+                        <strong>${item.quantity}</strong>
+                        <button type="button" class="qty-btn" onclick="updateQuantity(${index}, 1)" aria-label="زيادة الكمية">+</button>
                         <span>${lineTotal} جنيه</span>
                         <button type="button" class="remove-btn" onclick="removeFromCart(${index})">حذف</button>
                     </div>
@@ -497,20 +565,7 @@
             emptyMsgEl.style.display = cart.length === 0 ? "block" : "none";
         }
 
-        function submitOrder(event) {
-            event.preventDefault();
-            const confirmationEl = document.getElementById("order-confirmation");
-
-            if (cart.length === 0) {
-                confirmationEl.style.display = "block";
-                confirmationEl.innerHTML = "من فضلك أضف قطعة واحدة على الأقل إلى السلة قبل تأكيد الطلب.";
-                return;
-            }
-
-            const name = document.getElementById("customer-name").value.trim();
-            const phone = document.getElementById("customer-phone").value.trim();
-            const address = document.getElementById("customer-address").value.trim();
-
+        function buildOrderMessage(name, phone, address) {
             let subtotal = 0;
             const itemsText = cart.map(item => {
                 const lineTotal = item.price * item.quantity;
@@ -520,11 +575,10 @@
 
             const total = subtotal + shippingFee;
 
-            const message =
-`طلب جديد من موكا ستور (Mocha Store):
-الاسم: ${name}
-رقم الهاتف: ${phone}
-العنوان: ${address}
+            return `طلب جديد من موكا ستور (Mocha Store):
+الاسم: ${name || "-"}
+رقم الهاتف: ${phone || "-"}
+العنوان: ${address || "-"}
 
 المنتجات:
 ${itemsText}
@@ -532,14 +586,15 @@ ${itemsText}
 سعر القطع: ${subtotal} جنيه
 الشحن: ${shippingFee} جنيه
 الإجمالي الكلي: ${total} جنيه`;
-
-            const messengerUrl = `https://m.me/${encodeURIComponent(messengerUsername)}?text=${encodeURIComponent(message)}`;
-            confirmationEl.style.display = "block";
-            confirmationEl.innerHTML =
-                `تم تجهيز طلبك بنجاح! إذا لم تُفتح نافذة ماسنجر تلقائياً، يمكنك <a href="${messengerUrl}" target="_blank" rel="noopener noreferrer">الضغط هنا لفتح ماسنجر</a>.`;
-
-            window.open(messengerUrl, "_blank", "noopener,noreferrer");
         }
-    </script>
-</body>
-</html>
+
+        function copyOrderMessage() {
+            const confirmationEl = document.getElementById("order-confirmation");
+            if (cart.length === 0) {
+                confirmationEl.style.display = "block";
+                confirmationEl.innerHTML = "أضف منتجاً واحداً على الأقل إلى السلة أولاً لنسخ تفاصيل الطلب.";
+                return;
+            }
+
+            const name = document.getElementById("customer-name").value.trim();
+            const phone = document.getElementB

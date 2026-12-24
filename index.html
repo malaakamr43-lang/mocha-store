@@ -12,8 +12,8 @@
     header p{margin:4px 0 0;font-size:13px;color:#e6d5ce}
     .box{background:#fff;margin-top:20px;padding:22px;border-radius:16px;box-shadow:0 6px 20px rgba(74,44,42,.08);max-width:490px;width:92%;text-align:center}
     .badge{display:inline-block;background:#edf7f1;color:#23553b;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
-    .preview{background:linear-gradient(135deg,#f5efe9,#eadfd7);border-radius:14px;padding:18px;margin:14px 0;border:1px solid #e5d7cd}
-    .icon{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;transition:.25s}
+    .preview{background:linear-gradient(135deg,#f5efe9,#eadfd7);border-radius:14px;padding:14px;margin:14px 0;border:1px solid #e5d7cd}
+    .product-img{width:100%;max-height:360px;object-fit:cover;border-radius:12px;display:block;margin:0 auto 10px;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:opacity .2s ease}
     .colors,.sizes{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
     .color-btn,.size-btn{border:1.5px solid #ddd2ca;background:#fff;color:#2c221e;border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
     .color-btn.active,.size-btn.active{border-color:#4a2c2a;background:#4a2c2a;color:#fff}
@@ -53,17 +53,17 @@
     <h2>شميز بيكاتشو قطيفة مضلع</h2>
 
     <div class="preview">
-      <div id="badgeIcon" class="icon">👚</div>
+      <img id="productImg" class="product-img" src="IMG-20261021-WA3019.jpg" alt="شميز بيكاتشو قطيفة مضلع - أسود">
       <div>اللون المختار: <strong id="sumColor">أسود</strong> | المقاس المختار: <strong id="sumSize">XL (من 50 إلى 75 كجم)</strong></div>
     </div>
 
     <div><strong>اختر اللون:</strong></div>
     <div class="colors" id="colorsBox">
-      <button type="button" class="color-btn active" onclick="setColor('أسود','#111111',this)"><span class="swatch" style="background:#111111"></span>أسود</button>
-      <button type="button" class="color-btn" onclick="setColor('برجاندي','#6d1b2b',this)"><span class="swatch" style="background:#6d1b2b"></span>برجاندي</button>
-      <button type="button" class="color-btn" onclick="setColor('هافان','#b57c4a',this)"><span class="swatch" style="background:#b57c4a"></span>هافان</button>
-      <button type="button" class="color-btn" onclick="setColor('زيتي','#556b2f',this)"><span class="swatch" style="background:#556b2f"></span>زيتي</button>
-      <button type="button" class="color-btn" onclick="setColor('بترولي','#1b5e63',this)"><span class="swatch" style="background:#1b5e63"></span>بترولي</button>
+      <button type="button" class="color-btn active" onclick="setColor('أسود','#111111','IMG-20261021-WA3019.jpg',this)"><span class="swatch" style="background:#111111"></span>أسود</button>
+      <button type="button" class="color-btn" onclick="setColor('برجاندي','#6d1b2b','IMG-20261014-WA0063.jpg',this)"><span class="swatch" style="background:#6d1b2b"></span>برجاندي</button>
+      <button type="button" class="color-btn" onclick="setColor('هافان','#b57c4a','IMG-20261021-WA8649.jpg',this)"><span class="swatch" style="background:#b57c4a"></span>هافان</button>
+      <button type="button" class="color-btn" onclick="setColor('زيتي','#556b2f','IMG-20261014-WA0064.jpg',this)"><span class="swatch" style="background:#556b2f"></span>زيتي</button>
+      <button type="button" class="color-btn" onclick="setColor('بترولي','#1b5e63','IMG-20261021-WA1285.jpg',this)"><span class="swatch" style="background:#1b5e63"></span>بترولي</button>
     </div>
 
     <div><strong>اختر المقاس:</strong></div>
@@ -105,7 +105,7 @@
   <script>
     const TITLE="شميز بيكاتشو قطيفة مضلع", UNIT_PRICE=325, SHIP=70, USER="hiba.at.allah57", KEY="mocha_cart_v2";
     const SIZES_INFO={"XL":"من 50 إلى 75 كجم","2XL":"من 75 إلى 110 كجم"};
-    let color="أسود", hex="#111111", size="XL", weightRange="من 50 إلى 75 كجم", cart=loadCart();
+    let color="أسود", hex="#111111", imgSrc="IMG-20261021-WA3019.jpg", size="XL", weightRange="من 50 إلى 75 كجم", cart=loadCart();
 
     function loadCart(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
     function saveCart(){try{localStorage.setItem(KEY,JSON.stringify(cart))}catch{}}
@@ -118,11 +118,13 @@
       return 950 + (totalQty - 3) * UNIT_PRICE;
     }
 
-    function setColor(c,h,el){
-      color=c; hex=h;
+    function setColor(c,h,src,el){
+      color=c; hex=h; imgSrc=src;
       document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
       el.classList.add('active');
-      document.getElementById('badgeIcon').style.backgroundColor=h;
+      const img=document.getElementById('productImg');
+      img.src=src;
+      img.alt=`${TITLE} - ${c}`;
       document.getElementById('sumColor').textContent=c;
     }
 
@@ -136,7 +138,7 @@
     function addItem(){
       const i=cart.findIndex(x=>x.color===color&&x.size===size);
       if(i>-1) cart[i].qty+=1;
-      else cart.push({title:TITLE,color,hex,size,weightRange:weightRange||SIZES_INFO[size]||'',price:UNIT_PRICE,qty:1});
+      else cart.push({title:TITLE,color,hex,img:imgSrc,size,weightRange:weightRange||SIZES_INFO[size]||'',price:UNIT_PRICE,qty:1});
       saveCart(); renderCart();
     }
 
